@@ -5,7 +5,11 @@ from pydantic import BaseModel
 
 app = FastAPI(title="AutoGen agents")
 
-MODEL = "gpt-4o-mini"  # needs OPENAI_API_KEY in the environment
+import os
+
+MODEL = "gemini-3.5-flash-lite"  # needs GEMINI_API_KEY in the environment (Gemini's OpenAI-compatible endpoint)
+BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+MODEL_INFO = {"vision": False, "function_calling": True, "json_output": True, "family": "unknown", "structured_output": True}
 
 # (name, system message) for /autogen/agent1 .. /autogen/agent10
 AGENTS = [
@@ -28,7 +32,7 @@ class Query(BaseModel):
 
 def make_route(n: int, name: str, system: str):
     async def run(q: Query):
-        client = OpenAIChatCompletionClient(model=MODEL)
+        client = OpenAIChatCompletionClient(model=MODEL, base_url=BASE_URL, api_key=os.environ["GEMINI_API_KEY"], model_info=MODEL_INFO)
         try:
             agent = AssistantAgent(name, model_client=client, system_message=system)
             result = await agent.run(task=q.input)
